@@ -3,8 +3,7 @@
 One Cloudflare Worker that shows a branded 404 page on any `*.thebooleanjulian.dev` or
 `*.accurova.com` hostname that no app answers. It replaces the Zeabur 404 page.
 
-**State: deployed to workers.dev only, no routes. The `*-lab` canary passed on 2026-12-22 (GET, POST, redirect,
-cookies, WebSocket and the app's own 404 all passed through). The full wildcards are not on yet.**
+**State: live on `*.thebooleanjulian.dev` since 2026-12-22. `*.accurova.com` is not on yet.**
 
 ![404 page](docs/screenshots/404.png)
 
@@ -28,12 +27,16 @@ npx wrangler dev
 it would replace every live app in the zone. This happened on xymiku39.com, where an old wildcard route
 took over all its subdomains.
 
+Steps 1 to 3 are done for `thebooleanjulian.dev`. For `accurova.com`, repeat step 3.
+
 1. Deploy with no routes and check the workers.dev address.
 2. Canary: attach a test Worker to `app-lab.thebooleanjulian.dev` as a custom domain, and route
    `*-lab.thebooleanjulian.dev/*` here. The app must still load, and `nope-lab` must show the 404 page.
-3. Add `*.thebooleanjulian.dev/*`, check every live hostname, then do the same for `*.accurova.com/*`.
+3. Record how every hostname in the zone responds, add the wildcard route, deploy, and compare. New routes take
+   up to a minute or so to reach every Cloudflare location.
 
-Rollback: delete the wildcard route.
+Rollback: delete the route in the Cloudflare dashboard, or run `npx wrangler delete`. Removing the route from
+`wrangler.jsonc` and redeploying is not enough, because Wrangler leaves old routes in place.
 
 ## Known limits
 
