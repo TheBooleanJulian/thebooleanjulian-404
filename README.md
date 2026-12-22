@@ -3,7 +3,8 @@
 One Cloudflare Worker that shows a branded 404 page on any `*.thebooleanjulian.dev` or
 `*.accurova.com` hostname that no app answers. It replaces the Zeabur 404 page.
 
-**State: built and tested locally. Not deployed, no routes.**
+**State: deployed to workers.dev only, no routes. The `*-lab` canary passed on 2026-12-22 (GET, POST, redirect,
+cookies, WebSocket and the app's own 404 all passed through). The full wildcards are not on yet.**
 
 ![404 page](docs/screenshots/404.png)
 
