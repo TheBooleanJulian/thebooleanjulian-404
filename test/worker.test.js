@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handle } from "../src/worker.js";
 import { renderPage } from "../src/page.js";
+import planetScript from "../src/planet.client.js";
+import darkroomScript from "../src/darkroom.client.js";
 
 const req = (host, init = {}) => new Request(`https://${host}/x`, { headers: { Accept: "text/html" }, ...init });
 const reply = (status, headers = {}) => async () => new Response("app body", { status, headers });
@@ -58,4 +60,44 @@ test("non-browser clients get plain text, HEAD gets no body", async () => {
 
 test("hostname is escaped", () => {
   assert.ok(!renderPage("<script>x").includes("<script>x"));
+});
+
+test("each brand gets its own scene, and the message works without JavaScript", () => {
+  const planet = renderPage("nope.thebooleanjulian.dev", "n"), film = renderPage("nope.accurova.com", "n");
+  assert.ok(planet.includes('id="sky"') && !planet.includes('id="print"'));
+  assert.ok(film.includes('id="print"') && !film.includes("SPRITES"));
+  for (const html of [planet, film]) assert.ok(html.split("<script")[0].includes("There is no site at this address"));
+});
+
+test("only the script with this response's nonce may run", async () => {
+  const one = await handle(req("nope.accurova.com"), unclaimed), two = await handle(req("nope.accurova.com"), unclaimed);
+  const nonce = one.headers.get("Content-Security-Policy").match(/script-src 'nonce-([^']+)'/)[1];
+  assert.ok((await one.text()).includes(`<script nonce="${nonce}">`));
+  assert.ok(!two.headers.get("Content-Security-Policy").includes(nonce));
+});
+
+test("a hostname cannot break out of the inline script", () => {
+  const html = renderPage("</script><script>alert(1)");
+  assert.equal(html.match(/<script/g).length, 1);
+});
+
+test("browser scripts parse", () => {
+  new Function("PLANET", "SPRITES", planetScript);
+  new Function("ADDRESS", darkroomScript);
+});
+
+test("the same name always gives the same planet, and the ground joins up", () => {
+  const { planetFrom, groundAt, planetFacts, WORLD } = new Function(
+    planetScript.split("//---")[0] + "return { planetFrom, groundAt, planetFacts, WORLD };")();
+  assert.deepEqual(planetFrom("Wingmates"), { ...planetFrom("wingmates"), name: "Wingmates" });
+  assert.notDeepEqual(planetFrom("wingmates").waves, planetFrom("wingmatez").waves);
+  const kinds = new Set();
+  for (let i = 0; i < 300; i++) {
+    const p = planetFrom("name" + i);
+    kinds.add(p.kind);
+    assert.ok(Math.abs(groundAt(p, 0) - groundAt(p, WORLD)) < 1e-6);
+    assert.ok(p.gravity >= 0.2 && p.gravity <= 1.4);
+    assert.ok(planetFacts(p).endsWith("population 0"));
+  }
+  assert.equal(kinds.size, 7);
 });
