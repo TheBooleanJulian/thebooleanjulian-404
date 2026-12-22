@@ -22,12 +22,14 @@ export function notFound(request) {
   };
   const wantsHtml = (request.headers.get("Accept") || "").includes("text/html");
   headers["Content-Type"] = wantsHtml ? "text/html; charset=utf-8" : "text/plain; charset=utf-8";
+  const nonce = crypto.randomUUID();
   if (wantsHtml) {
     headers["Content-Security-Policy"] =
-      "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; " +
+      `default-src 'none'; script-src 'nonce-${nonce}'; img-src data:; ` +
+      "style-src 'unsafe-inline' https://fonts.googleapis.com; " +
       "font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
   }
-  const body = request.method === "HEAD" ? null : wantsHtml ? renderPage(url.hostname) : "Not Found\n";
+  const body = request.method === "HEAD" ? null : wantsHtml ? renderPage(url.hostname, nonce) : "Not Found\n";
   return new Response(body, { status: 404, headers });
 }
 

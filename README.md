@@ -5,7 +5,15 @@ One Cloudflare Worker that shows a branded 404 page on any `*.thebooleanjulian.d
 
 **State: live on `*.thebooleanjulian.dev` and `*.accurova.com` since 2026-12-22.**
 
-![404 page](docs/screenshots/404.png)
+## Screenshots
+
+`*.thebooleanjulian.dev`: every unused address is its own planet, with Museku to fly around it.
+
+![Museku standing next to a neon 404 sign on a desert planet](docs/screenshots/planet.webp)
+
+`*.accurova.com`: a photograph of 404 develops in a darkroom tray.
+
+![A developed black and white print of 404 over a harbour](docs/screenshots/darkroom.webp)
 
 ## How it works
 
@@ -14,14 +22,19 @@ One Cloudflare Worker that shows a branded 404 page on any `*.thebooleanjulian.d
 - Both wildcard DNS records are a proxied `AAAA 100::` (no server). A request for an unused hostname therefore fails
   with a 522 in under 0.1 s, which is how the Worker recognises it. A real site that is down gives a slow 522 (~19 s)
   or another 52x, and that error passes through. Keep both records, and keep them proxied.
-- `src/page.js` is the page. The brand follows the hostname. The `#stage` element is the slot for the fun part.
-  The CSP currently blocks scripts, so allow them in `worker.js` when that part needs JavaScript.
+- `src/page.js` builds the page and picks the scene from the hostname. The message and home link are plain HTML, so
+  they work without JavaScript. Everything is inline in one response, and the CSP only allows that one script.
+- `src/planet.client.js`: planet, landscape and flight. The planet is generated from the name, so changing
+  `planetFrom` changes everyone's planet. Controls: hold anywhere, arrow keys, WASD or space.
+- `src/darkroom.client.js`: the print. It develops by itself in about 10 seconds; moving over it is faster.
+- Both scenes follow light and dark mode, and stay still for visitors who prefer reduced motion.
+- Museku's sprites are cut from `art/museku-lowpoly-sheet.webp` by `tools/cut_sprites.py` into `src/museku.sprites.js`.
 
 ## Run
 
 ```
 npm test
-npx wrangler dev
+node tools/preview.mjs   # http://localhost:8797/?host=any-name.accurova.com
 ```
 
 ## Going live
