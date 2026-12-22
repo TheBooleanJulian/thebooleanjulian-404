@@ -36,9 +36,16 @@ test("unclaimed hosts get the page with the right brand and status", async () =>
   }
 });
 
-test("unreachable origin gets the page", async () => {
-  for (const status of [521, 522, 523, 530]) {
-    assert.equal((await handle(req("nope.accurova.com"), reply(status))).status, 404);
+const clock = (elapsed) => { let first = true; return () => (first ? ((first = false), 0) : elapsed); };
+
+test("a fast 522 (no server behind the wildcard) gets the page", async () => {
+  assert.equal((await handle(req("nope.accurova.com"), reply(522), clock(40))).status, 404);
+});
+
+test("a real site that is down is not reported as unused", async () => {
+  assert.equal((await handle(req("cdn.accurova.com"), reply(522), clock(19000))).status, 522);
+  for (const status of [521, 523, 530]) {
+    assert.equal((await handle(req("cdn.accurova.com"), reply(status), clock(40))).status, status);
   }
 });
 

@@ -3,14 +3,17 @@
 One Cloudflare Worker that shows a branded 404 page on any `*.thebooleanjulian.dev` or
 `*.accurova.com` hostname that no app answers. It replaces the Zeabur 404 page.
 
-**State: live on `*.thebooleanjulian.dev` since 2026-12-22. `*.accurova.com` is not on yet.**
+**State: live on `*.thebooleanjulian.dev` and `*.accurova.com` since 2026-12-22.**
 
 ![404 page](docs/screenshots/404.png)
 
 ## How it works
 
 - `src/worker.js` forwards every request first. If an app answers, its response is returned untouched.
-  If nobody claims the hostname, it returns the 404 page (plain text for non-browsers).
+  If nobody uses the hostname, it returns the 404 page (plain text for non-browsers).
+- Both wildcard DNS records are a proxied `AAAA 100::` (no server). A request for an unused hostname therefore fails
+  with a 522 in under 0.1 s, which is how the Worker recognises it. A real site that is down gives a slow 522 (~19 s)
+  or another 52x, and that error passes through. Keep both records, and keep them proxied.
 - `src/page.js` is the page. The brand follows the hostname. The `#stage` element is the slot for the fun part.
   The CSP currently blocks scripts, so allow them in `worker.js` when that part needs JavaScript.
 
@@ -27,7 +30,7 @@ npx wrangler dev
 it would replace every live app in the zone. This happened on xymiku39.com, where an old wildcard route
 took over all its subdomains.
 
-Steps 1 to 3 are done for `thebooleanjulian.dev`. For `accurova.com`, repeat step 3.
+These steps are done for both domains. Repeat them to add another one.
 
 1. Deploy with no routes and check the workers.dev address.
 2. Canary: attach a test Worker to `app-lab.thebooleanjulian.dev` as a custom domain, and route
@@ -42,8 +45,8 @@ Rollback: delete the route in the Cloudflare dashboard, or run `npx wrangler del
 
 - With wildcard routes, every request to every app in the zone also runs this Worker and counts towards the
   Workers request quota, including static files that are otherwise free.
-- The wildcard DNS records must stay (proxied), or unknown hostnames stop resolving. They point to Zeabur,
-  which shuts down on 2026-12-31. After that, unknown hostnames wait for a connection timeout before the page
-  shows, so the records need a new target that fails fast.
+- Until 2026-12-31, `mikuquest`, `miku-bday` and `bot-core-canary` (all `.thebooleanjulian.dev`) have their own A
+  records to Zeabur. Delete each record once its app has moved or been retired; the hostname then shows this page.
+  The Zeabur check in `isUnclaimed` can be deleted at the same time.
 - Unknown paths inside a live app are that app's own 404, not this one.
 - `juliancheung.com` and `xymiku39.com` have no wildcard DNS, so unknown subdomains there do not resolve at all.

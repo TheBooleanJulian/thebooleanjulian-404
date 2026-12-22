@@ -7,5 +7,8 @@
   "workers_dev": true,
   // This wildcard runs BEFORE every app's custom domain in the zone, so the Worker must
   // always pass requests through first. Read "Going live" in README.md before changing it.
-  "routes": [{ "pattern": "*.thebooleanjulian.dev/*", "zone_name": "thebooleanjulian.dev" }]
+  "routes": [
+    { "pattern": "*.thebooleanjulian.dev/*", "zone_name": "thebooleanjulian.dev" },
+    { "pattern": "*.accurova.com/*", "zone_name": "accurova.com" }
+  ]
 }
