@@ -1,0 +1,6 @@
+{
+  "name": "thebooleanjulian-404",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

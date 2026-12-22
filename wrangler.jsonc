@@ -1,0 +1,10 @@
+// Fallback 404 for hostnames that no app answers.
+{
+  "name": "thebooleanjulian-404",
+  "account_id": "c580c4403524273d1bece674117472dd",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true
+  // No routes on purpose. A wildcard route runs BEFORE every app's custom domain in the
+  // zone. Read "Going live" in README.md before adding one.
+}
