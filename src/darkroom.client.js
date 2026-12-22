@@ -86,7 +86,7 @@ function paint(done) {
 }
 let lights = 0;
 function frame(t) {
-  const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t; let low = 9;
+  const dt = Math.min(1, (t - last) / 1000 || 0); last = t; let low = 9;
   for (let i = 0; i < level.length; i++) {
     let add = speed[i] * 0.18;
     if (light) { const dx = (i % GW) * 10 + 5 - light.x, dy = ((i / GW) | 0) * 10 + 5 - light.y; add += 1.5 * Math.exp(-(dx * dx + dy * dy) / 13000); }
