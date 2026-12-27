@@ -16,7 +16,7 @@ const escapeHtml = (s) =>
 // JSON that cannot close the script element it sits in.
 const inScript = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 
-// Colours and fonts: Julian Unified UI (tbj-brand/dist/tokens.css). The scenes themselves are artwork.
+// Colours and fonts: Julian Unified UI (thebooleanjulian-brand/dist/tokens.css). The scenes themselves are artwork.
 const BASE_CSS = `
 :root {
   color-scheme: dark light;
